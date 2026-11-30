@@ -129,15 +129,18 @@
   <!-- ヘッダー：総合レート -->
   <header class="sticky top-0 z-30 glass-card border-x-0 border-t-0 px-4 pt-3 pb-2">
     <div class="max-w-md mx-auto">
-      <div class="relative flex items-end justify-between">
-        <div>
-          <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Rating</div>
-          <div id="total-rating" class="rate text-4xl font-black font-mono tracking-tight">—</div>
+      <div class="flex items-end justify-between gap-2">
+        <div class="shrink-0">
+          <!-- 撮影ボタンは右の枠の箱と重ならないよう、見出しの横に置く -->
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Rating</span>
+            <button id="snap-save" class="text-slate-500 text-xs leading-none p-0.5" aria-label="画像で保存">
+              <i class="fa-solid fa-camera"></i>
+            </button>
+          </div>
+          <div id="total-rating" class="rate text-[clamp(24px,7.4vw,28px)] leading-tight font-black font-mono tracking-tight">—</div>
         </div>
-        <div id="total-breakdown" class="grid grid-flow-col auto-cols-max gap-1.5 text-center text-[10px] cursor-pointer"></div>
-        <button id="snap-save" class="absolute -top-1 right-0 text-slate-500 text-sm leading-none p-1" aria-label="画像で保存">
-          <i class="fa-solid fa-camera"></i>
-        </button>
+        <div id="total-breakdown" class="grid grid-flow-col auto-cols-max gap-1 text-center text-[10px] cursor-pointer"></div>
       </div>
     </div>
   </header>

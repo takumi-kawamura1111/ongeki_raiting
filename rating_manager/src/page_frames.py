@@ -11,7 +11,8 @@ from dom import el, fmt, js_obj, share_or_download, today_str, toast
 from page_graph import graph_snapshot
 from parts import (DIFF_STYLE, FRAME_META, SCORE_BAR_EM, fit_score_bars, jacket_bottom, jacket_url, lamp_badge,
                    lamp_fs, lamp_medals, score_bar, score_text)
-from rating import BEST_FRAME_SIZE, NEW_FRAME_SIZE, PLAT_FRAME_SIZE, get_rank, rating_tier
+from rating import (BEST_FRAME_SIZE, NEW_FRAME_SIZE, PLAT_FRAME_SIZE, get_rank, plat_rating, rating_tier,
+                    single_rating)
 from store import charts, frames, new_versions, recompute, records, state
 from tabs import on_show, show_tab
 
@@ -54,7 +55,7 @@ def stats_boxes(current=None):
         ring = "ring-1 ring-slate-400" if name == current else ""
         # 値は白で、見出しより一回り大きく太くして目立たせる
         parts.append(f"""
-        <div class="bg-slate-900/60 rounded-lg px-1.5 py-1 min-w-[58px] {ring}" data-frame="{name}">
+        <div class="bg-slate-900/60 rounded-lg px-1 py-1 min-w-[54px] {ring}" data-frame="{name}">
           <div class="text-slate-400 whitespace-nowrap">{label} {len(frames[name])}/{size}</div>
           <div class="font-mono font-extrabold text-white text-[12px] leading-snug">{floor4(value):.4f}</div>
         </div>""")
@@ -114,7 +115,7 @@ NEW_STYLE = "bg-gradient-to-r from-pink-500 to-orange-400 text-white"
 NEW_FS = 0.75 * 1.6
 
 
-def display_card(c, no, value, rec, f, jacket, plat, new=False, value_label=None):
+def display_card(c, no, value, rec, f, jacket, plat, new=False):
     ring, badge = DIFF_STYLE[c["diff"]]
     small = f"{f * 0.7:.1f}px"
     score = rec.get("score", 0)
@@ -139,7 +140,7 @@ def display_card(c, no, value, rec, f, jacket, plat, new=False, value_label=None
             <span class="block font-mono font-bold rounded-sm px-[0.2em] w-fit {badge}" style="font-size:{round(f)}px">{c["const"]:.1f}</span>
           </span>
           <span>
-            <span class="block text-slate-400" style="font-size:{small}">{value_label or ("P-RATE" if plat else "RATING")}</span>
+            <span class="block text-slate-400" style="font-size:{small}">{"P-RATE" if plat else "RATING"}</span>
             <span class="block font-mono font-bold text-white" style="font-size:{round(f)}px">{value}</span>
           </span>
         </div>
@@ -215,14 +216,11 @@ def fill_candidates(grid, width):
             body = f'<div class="text-xs text-slate-500 px-3 py-2">入りそうな譜面がありません</div>'
         else:
             cards = []
-            for i, (key, need) in enumerate(found[name], 1):
-                rec = records[key]
-                if plat:
-                    value, value_label = f"★{need}", "目標"
-                else:
-                    # 欄が狭いため桁区切りは付けない（"+1,460" だとジャケットに掛かる）
-                    value, value_label = f"+{need - rec['score']}", "あと"
-                cards.append(display_card(charts[key], i, value, rec, f, jacket, plat, value_label=value_label))
+            for i, (key, _) in enumerate(found[name], 1):
+                c, rec = charts[key], records[key]
+                # 枠と同じく今の単曲値（P枠は P-RATE）を出す
+                value = plat_rating(c["const"], rec.get("star", 0)) if plat else single_rating(c["const"], rec)
+                cards.append(display_card(c, i, fmt(value), rec, f, jacket, plat))
             body = (f'<div class="grid gap-1" style="grid-template-columns:repeat({cols}, minmax(0, 1fr));'
                     f'grid-auto-rows:{row_h:.1f}px">{"".join(cards)}</div>')
         # 枠の最下位（これを超えると入る）を見出しに添える
