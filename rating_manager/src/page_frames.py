@@ -1,4 +1,4 @@
-"""上部のレート表示、枠タブと、画像保存（ヘッダー右上の撮影ボタン。グラフタブではグラフを保存）"""
+"""上部のレート表示、枠タブ（候補曲を含む）と、画像保存（ヘッダー右上の撮影ボタン。グラフタブではグラフを保存）"""
 import html
 import math
 
@@ -6,12 +6,13 @@ from pyodide.ffi import create_once_callable, to_js
 from pyscript import when, window
 
 import snapshot
+from candidates import all_candidates
 from dom import el, fmt, js_obj, share_or_download, today_str, toast
 from page_graph import graph_snapshot
 from parts import (DIFF_STYLE, FRAME_META, SCORE_BAR_EM, fit_score_bars, jacket_bottom, jacket_url, lamp_badge,
                    lamp_fs, lamp_medals, score_bar, score_text)
 from rating import BEST_FRAME_SIZE, NEW_FRAME_SIZE, PLAT_FRAME_SIZE, get_rank, rating_tier
-from store import charts, frames, recompute, records, state
+from store import charts, frames, new_versions, recompute, records, state
 from tabs import on_show, show_tab
 
 DISPLAY_GAP = 4
@@ -56,6 +57,13 @@ def stats_boxes(current=None):
         <div class="bg-slate-900/60 rounded-lg px-1.5 py-1 min-w-[58px] {ring}" data-frame="{name}">
           <div class="text-slate-400 whitespace-nowrap">{label} {len(frames[name])}/{size}</div>
           <div class="font-mono font-extrabold text-white text-[12px] leading-snug">{floor4(value):.4f}</div>
+        </div>""")
+    # 候補曲（枠に入っていないが入りそうな譜面）の箱。値はないので小さく
+    ring = "ring-1 ring-slate-400" if current == "cand" else ""
+    parts.append(f"""
+        <div class="bg-slate-900/60 rounded-lg px-1 py-1 flex flex-col items-center justify-center {ring}" data-frame="cand">
+          <i class="fa-solid fa-arrow-trend-up text-cyan-300 text-[11px]"></i>
+          <div class="text-slate-400 whitespace-nowrap mt-0.5">候補</div>
         </div>""")
     return "".join(parts)
 
@@ -106,7 +114,7 @@ NEW_STYLE = "bg-gradient-to-r from-pink-500 to-orange-400 text-white"
 NEW_FS = 0.75 * 1.6
 
 
-def display_card(c, no, value, rec, f, jacket, plat, new=False):
+def display_card(c, no, value, rec, f, jacket, plat, new=False, value_label=None):
     ring, badge = DIFF_STYLE[c["diff"]]
     small = f"{f * 0.7:.1f}px"
     score = rec.get("score", 0)
@@ -131,7 +139,7 @@ def display_card(c, no, value, rec, f, jacket, plat, new=False):
             <span class="block font-mono font-bold rounded-sm px-[0.2em] w-fit {badge}" style="font-size:{round(f)}px">{c["const"]:.1f}</span>
           </span>
           <span>
-            <span class="block text-slate-400" style="font-size:{small}">{"P-RATE" if plat else "RATING"}</span>
+            <span class="block text-slate-400" style="font-size:{small}">{value_label or ("P-RATE" if plat else "RATING")}</span>
             <span class="block font-mono font-bold text-white" style="font-size:{round(f)}px">{value}</span>
           </span>
         </div>
@@ -168,6 +176,10 @@ def fill_grid(grid, width, height):
 @on_show("frames")
 def render_frames():
     grid = el("frame-grid")
+    if state["frame"] == "cand":
+        if grid.clientWidth:
+            fill_candidates(grid, grid.clientWidth)
+        return
     if not frames[state["frame"]]:
         grid.style.gridTemplateColumns = ""
         grid.innerHTML = """
@@ -179,6 +191,52 @@ def render_frames():
     # （タブが非表示で幅が測れないときは、枠タブを開いたときに描き直す）
     if grid.clientWidth:
         fill_grid(grid, grid.clientWidth, math.inf)
+
+
+# ---------- 候補曲 ----------
+
+CAND_SECTIONS = (("best", "ベ枠"), ("new", "新曲枠"), ("plat", "P枠"))
+
+
+def fill_candidates(grid, width):
+    """ベ枠・新曲枠・P枠それぞれの候補を10曲ずつ、枠と同じカードで並べる"""
+    cols, row_h, f, jacket = display_layout(width, math.inf)
+    grid.style.gridTemplateColumns = ""
+    grid.style.gridAutoRows = ""
+    found = all_candidates(charts, records, frames, new_versions)
+    sections = []
+    for name, label in CAND_SECTIONS:
+        plat = name == "plat"
+        size = FRAME_META[name][1]
+        frame = frames[name]
+        if len(frame) < size:
+            body = f'<div class="text-xs text-slate-500 px-3 py-2">{label}がまだ埋まっていません（{len(frame)}/{size}）</div>'
+        elif not found[name]:
+            body = f'<div class="text-xs text-slate-500 px-3 py-2">入りそうな譜面がありません</div>'
+        else:
+            cards = []
+            for i, (key, need) in enumerate(found[name], 1):
+                rec = records[key]
+                if plat:
+                    value, value_label = f"★{need}", "目標"
+                else:
+                    # 欄が狭いため桁区切りは付けない（"+1,460" だとジャケットに掛かる）
+                    value, value_label = f"+{need - rec['score']}", "あと"
+                cards.append(display_card(charts[key], i, value, rec, f, jacket, plat, value_label=value_label))
+            body = (f'<div class="grid gap-1" style="grid-template-columns:repeat({cols}, minmax(0, 1fr));'
+                    f'grid-auto-rows:{row_h:.1f}px">{"".join(cards)}</div>')
+        # 枠の最下位（これを超えると入る）を見出しに添える
+        border = f"ボーダー {fmt(frame[-1][1])}" if len(frame) >= size else ""
+        sections.append(f"""
+        <div class="mb-3">
+          <div class="flex items-baseline justify-between px-3 mb-1">
+            <span class="text-sm font-bold text-slate-200">{label}の候補</span>
+            <span class="text-[11px] font-mono text-slate-400">{border}</span>
+          </div>
+          {body}
+        </div>""")
+    grid.innerHTML = "".join(sections)
+    window.setTimeout(create_once_callable(lambda *_: fit_score_bars(grid)), 80)
 
 
 # ---------- 画像保存 ----------
@@ -218,6 +276,9 @@ async def on_snap_save(event):
         await show_snap(lambda: graph_snapshot(snap_header()), "graph")
         return
     name = state["frame"]
+    if name == "cand":
+        toast("候補曲は画像で保存できません", error=True)
+        return
     if not frames[name]:
         toast("この枠にはまだ曲がありません", error=True)
         return

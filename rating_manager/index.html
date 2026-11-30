@@ -134,7 +134,7 @@
           <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Rating</div>
           <div id="total-rating" class="rate text-4xl font-black font-mono tracking-tight">—</div>
         </div>
-        <div id="total-breakdown" class="grid grid-cols-3 gap-1.5 text-center text-[10px] cursor-pointer"></div>
+        <div id="total-breakdown" class="grid grid-flow-col auto-cols-max gap-1.5 text-center text-[10px] cursor-pointer"></div>
         <button id="snap-save" class="absolute -top-1 right-0 text-slate-500 text-sm leading-none p-1" aria-label="画像で保存">
           <i class="fa-solid fa-camera"></i>
         </button>
@@ -540,7 +540,7 @@
     "./src/page_editor.py": "./page_editor.py", "./src/page_graph.py": "./page_graph.py",
     "./src/page_calc.py": "./page_calc.py", "./src/page_settings.py": "./page_settings.py",
     "./src/updates.py": "./updates.py", "./src/ongeki_net.py": "./ongeki_net.py",
-    "./src/search_filter.py": "./search_filter.py", "./sdvx_links.json": "./sdvx_links.json"}}'></script>
+    "./src/search_filter.py": "./search_filter.py", "./src/candidates.py": "./candidates.py", "./sdvx_links.json": "./sdvx_links.json"}}'></script>
   <!--
     GitHub Pages はファイルを10分キャッシュさせるため、更新直後は新旧の .py が混ざって読み込まれることがある。
     PyScript を起動する前に、上の全ファイルをサーバーに確認して（変わっていなければ 304 で軽い）

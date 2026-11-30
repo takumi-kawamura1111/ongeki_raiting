@@ -18,6 +18,7 @@ rating_manager/
 │   ├── custom.py     手動追加の曲          │
 │   ├── updates.py    更新日と NEW 表示の判定 │
 │   ├── ongeki_net.py オンゲキネットの記録の取り込み │
+│   ├── candidates.py    候補曲の選び方        │
 │   ├── search_filter.py 検索タブの絞り込み    ┘
 │   ├── store.py      データと保存（記録・推移・楽曲データの取得とキャッシュ）
 │   ├── dom.py        ブラウザ操作の共通処理
