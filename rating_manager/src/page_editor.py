@@ -1,5 +1,6 @@
 """入力画面（譜面のジャケットをタップして開く、スコア・ランプ・★の登録）"""
 import html
+import json
 
 from pyscript import when, window
 
@@ -13,6 +14,14 @@ from tabs import show_tab
 from updates import stamp_dates
 
 STAR_LABELS = ["0", "1", "2", "3", "4", "5", "虹"]
+SDVX_VIEWER = "https://sdvx.in/ongeki/_/viewer.php?id={}&diff={}"
+
+# 譜面 -> sdvx.in の譜面ページ（tools/build_sdvx_links.py で作る。PyScript の files で読み込んである）
+try:
+    with open("sdvx_links.json", encoding="utf-8") as f:
+        SDVX_LINKS = json.load(f)
+except (OSError, ValueError):
+    SDVX_LINKS = {}
 
 
 def open_editor(key):
@@ -37,6 +46,12 @@ def open_editor(key):
     meta.append(f'<span class="text-slate-400">{html.escape(version_label(c["version"]))}</span>')
     meta.append('<span class="text-slate-400">対象外</span>' if c["is_bonus"]
                 else f'<span class="text-cyan-300">{frame_name}</span>')
+    link = SDVX_LINKS.get(key)
+    if link:
+        sdvx_id, sdvx_diff = link.split(":")
+        meta.append(f'<a href="{SDVX_VIEWER.format(sdvx_id, sdvx_diff)}" target="_blank" rel="noopener" '
+                    'class="font-bold px-1.5 rounded border border-cyan-400/60 text-cyan-300 bg-cyan-500/10">'
+                    '譜面<i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-1"></i></a>')
     el("ed-meta").innerHTML = "".join(meta)
 
     chips = []

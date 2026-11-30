@@ -8,6 +8,8 @@ PyScript で動くレート管理アプリ。GitHub Pages で公開している�
 rating_manager/
 ├── index.html        画面（HTML と Tailwind のクラス）。src/ の .py を読み込む
 ├── ongeki_net.js     オンゲキネットで実行するスクリプト（ブックマークレットから読み込み、記録をコピーする）
+├── sdvx_links.json   譜面 → sdvx.in の譜面ページの対応表（入力画面の「譜面」ボタン。tools/ で作る）
+├── tools/build_sdvx_links.py  sdvx_links.json を作り直す（新曲が出たら rating_manager/ で実行してコミット）
 ├── assets/           アイコン画像
 ├── src/              Python
 │   ├── main.py       起動処理
