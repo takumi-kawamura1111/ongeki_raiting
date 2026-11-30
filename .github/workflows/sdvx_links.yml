@@ -1,0 +1,37 @@
+# sdvx.in の譜面ページへの対応表（rating_manager/sdvx_links.json）を毎日作り直し、変わっていればコミットする
+name: Update sdvx links
+
+on:
+  schedule:
+    - cron: "0 19 * * *"  # 毎日 4:00（日本時間）
+  workflow_dispatch:       # Actions の画面から手動でも動かせる
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sdvx-links
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sdvx_links.json
+        working-directory: rating_manager
+        run: python3 tools/build_sdvx_links.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- rating_manager/sdvx_links.json; then
+            echo "no changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rating_manager/sdvx_links.json
+          git commit -m "Update sdvx.in chart links"
+          git push

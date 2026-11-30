@@ -4,7 +4,8 @@ sdvx.in は他のサイトからデータを読ませない設定のため、ア
 このスクリプトで、定数表（reiwa.f5.si）の譜面と sdvx.in の曲を曲名（同名曲はアーティスト）で突き合わせ、
 {"定数表の id:難易度": "sdvx.in の id:難易度キー"} を書き出す。譜面ページがある譜面だけ載せる。
 
-使い方: python3 tools/build_sdvx_links.py   （rating_manager/ で実行。新曲が出たら実行し直してコミットする）
+使い方: python3 tools/build_sdvx_links.py   （rating_manager/ で実行）
+GitHub Actions（.github/workflows/sdvx_links.yml）が毎日実行し、変わっていればコミットする。
 """
 import json
 import sys
@@ -79,6 +80,14 @@ def main():
             links[f"{c['id']}:{diff}"] = f"{song['id']}:{key}"
         else:
             missing.append((c["title"], diff, len(cands)))
+
+    # 取得に失敗して中身が欠けたときに、今の対応表を壊さない（毎日の自動更新で使うため）
+    try:
+        before = len(json.loads(OUT.read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        before = 0
+    if len(links) < before * 0.9:
+        sys.exit(f"links dropped from {before} to {len(links)}; keeping {OUT.name} as is")
 
     OUT.write_text(json.dumps(links, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     print(f"{len(links)} charts linked, {len(missing)} not linked -> {OUT.name}")
