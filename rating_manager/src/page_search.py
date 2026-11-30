@@ -5,7 +5,8 @@ from pyodide.ffi import create_once_callable, create_proxy
 from pyscript import document, when, window
 
 from dom import el, js_obj, normalize, set_active
-from parts import (DIFF_STYLE, SCORE_BAR_EM, fit_score_bars, jacket_bottom, jacket_url, lamp_badge, lamp_fs,
+from parts import (DIFF_STYLE, MEDAL_OVERLAP, MEDAL_SIZE, SCORE_BAR_EM, fit_score_bars, jacket_bottom, jacket_url,
+                   lamp_badge, lamp_fs, lamp_medals,
                    score_bar, score_text)
 from rating import get_rank
 from search_filter import LAMP_FILTERS, passes
@@ -107,7 +108,7 @@ def search_card(c, rec, show_diff, bar_fs):
     if star:
         text = "★" * min(star, 5) + ('<span class="text-white"> 虹</span>' if star == 6 else "")
         stars = (f'<span class="px-[0.25em] rounded-r-sm bg-black/80 text-yellow-300 '
-                 f'leading-tight whitespace-nowrap" style="font-size:{max(6.0, bar_fs * 0.85):.1f}px">{text}</span>')
+                 f'leading-tight whitespace-nowrap" style="font-size:{star_fs(star, rec, bar_fs):.1f}px">{text}</span>')
     diff_html = (f'<span class="absolute top-0 left-0 text-[7px] font-black px-0.5 rounded-br-sm {badge}">{c["diff"]}</span>'
                  if show_diff else "")
     # スコアも★も未登録（未プレイ）の譜面はジャケットを暗くして、プレイ済みと見分けやすくする
@@ -121,6 +122,18 @@ def search_card(c, rec, show_diff, bar_fs):
       </div>
       <div class="truncate text-[8px] leading-tight {title_color} mt-px">{html.escape(c['title'])}</div>
     </button>"""
+
+
+def star_fs(star, rec, bar_fs):
+    """★の文字サイズ。同じ段の右にあるランプのメダルとぶつからない大きさまで小さくする"""
+    fs = max(6.0, bar_fs * 0.85)
+    n = len(lamp_medals(rec))
+    if not n:
+        return fs
+    medal_w = lamp_fs(bar_fs) * MEDAL_SIZE * (n - (n - 1) * MEDAL_OVERLAP)
+    glyphs = min(star, 5) + (1.5 if star == 6 else 0) + 0.5  # ★の数（虹は文字の分）と左右の余白
+    room = bar_fs * SCORE_BAR_EM - medal_w - 2  # カードの幅からメダルと少しの隙間を除いた分
+    return min(fs, room / glyphs)
 
 
 @when("click", ".diff-chip")
