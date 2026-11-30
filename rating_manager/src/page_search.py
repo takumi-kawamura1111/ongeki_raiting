@@ -14,6 +14,7 @@ from tabs import on_show
 
 SEARCH_CHUNK = 180       # 一度に足すカード数（6列×30行）
 SEARCH_PRELOAD = 1200    # 画面の下端からこの距離(px)以内に未表示の領域が来たら続きを描く
+GROUP_GAP = "col-span-6 h-1"  # 定数ごとの間に入れる空き（グリッドの gap と合わせて 12px）
 
 
 def parse_float(id_):
@@ -59,6 +60,8 @@ def render_search():
     for c in hits:
         # 定数順のときは定数ごとに見出しを入れる（見出しは必ず行頭から）
         if sort == "const" and c["const"] != group:
+            if group is not None:
+                cards.append(f'<div class="{GROUP_GAP}"></div>')  # 定数の区切りを見やすくする
             group = c["const"]
             cards.append('<div class="col-start-1 aspect-square flex items-center justify-center rounded-sm '
                          f'bg-slate-100 text-slate-900 font-black font-mono text-[15px]">{group:.1f}</div>')
