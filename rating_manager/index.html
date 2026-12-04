@@ -568,7 +568,15 @@
     const py = document.querySelector('script[type="py"]');
     const files = [py.getAttribute("src"), ...Object.keys(JSON.parse(py.getAttribute("config")).files)];
     try {
-      await Promise.all(files.map(f => fetch(f, { cache: "no-cache" })));
+      const [page] = await Promise.all([location.href, ...files].map(f => fetch(f, { cache: "no-cache" })));
+      // この画面（index.html）自体が古ければ、新しい .py と食い違わないよう読み直す（同じ版につき1回だけ）
+      const latest = page.ok && page.headers.get("last-modified");
+      if (latest && Date.parse(latest) > Date.parse(document.lastModified)
+          && sessionStorage.getItem("ongeki_rm_reloaded") !== latest) {
+        sessionStorage.setItem("ongeki_rm_reloaded", latest);
+        location.reload();
+        await new Promise(() => {}); // 読み直しが始まるまで起動しない
+      }
     } catch (e) {
       console.warn("最新ファイルの確認に失敗しました", e);
     }

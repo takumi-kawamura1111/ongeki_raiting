@@ -220,6 +220,8 @@ def on_filter_clear(event):
 # ---------- タグ（今日やる曲などの目印） ----------
 
 def render_tag_bar():
+    if el("tag-count") is None:
+        return  # 更新直後に古い index.html が残っている端末でも、曲の一覧は出す
     n = sum(key in charts for key in tags)
     el("tag-count").textContent = str(n)
     el("tag-mode").classList.toggle("active", state["tag_mode"])
