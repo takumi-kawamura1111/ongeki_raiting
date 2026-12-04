@@ -26,6 +26,7 @@ STORE_LATEST_VERSION = "ongeki_rm_latest_version"
 STORE_SHORT_INPUT = "ongeki_rm_short_input"
 STORE_CUSTOM = "ongeki_rm_custom"
 STORE_DATA_MODIFIED = "ongeki_rm_data_modified"
+STORE_TAGS = "ongeki_rm_tags"
 
 charts = {}          # "id:diff" -> 譜面データ
 versions = []        # 古い順
@@ -33,9 +34,11 @@ records = {}         # "id:diff" -> {"score", "fb", "fc", "ab", "star", "date", 
 rating_history = {}  # "YYYY-MM-DD" -> その日の最終的な総合レート
 custom_songs = []    # 手動で追加した曲（custom.py の形式）
 new_versions = set()
+tags = set()         # 定数表でタグを付けた譜面の "id:diff"（今日やる曲などの目印）
 frames = {}          # rating.compute_frames の結果
 state = {"frame": "best", "selected": None, "diff": "ALL", "star": 0, "lamp": "none", "calc_lamp": "none",
-         "tab": "frames", "prev_tab": "frames", "short_input": True, "gran": "day", "chart_points": []}
+         "tab": "frames", "prev_tab": "frames", "short_input": True, "gran": "day", "chart_points": [],
+         "tag_mode": False, "tag_only": False}
 
 
 def version_label(v: str) -> str:
@@ -58,6 +61,10 @@ def save_history():
 
 def save_new_versions():
     storage_set(STORE_NEW_VERSIONS, json.dumps(sorted(new_versions), ensure_ascii=False))
+
+
+def save_tags():
+    storage_set(STORE_TAGS, json.dumps(sorted(tags)))
 
 
 # ---------- 楽曲データ ----------
@@ -124,6 +131,10 @@ def load_storage():
         rating_history.update(json.loads(storage_get(STORE_HISTORY) or "{}"))
     except ValueError:
         pass
+    try:
+        tags.update(json.loads(storage_get(STORE_TAGS) or "[]"))
+    except ValueError:
+        pass
     # 下4桁入力は既定でオン。自分でオフにした場合だけ "0" が保存されている
     state["short_input"] = storage_get(STORE_SHORT_INPUT) != "0"
     if storage_get(STORE_GRAN) in GRANULARITIES:
@@ -178,7 +189,7 @@ def record_history():
 
 def export_text():
     return json.dumps({"records": records, "new_versions": sorted(new_versions), "history": rating_history,
-                       "custom": custom_songs}, ensure_ascii=False, indent=1)
+                       "custom": custom_songs, "tags": sorted(tags)}, ensure_ascii=False, indent=1)
 
 
 def parse_import(text):
@@ -203,6 +214,10 @@ def restore(data, imported):
     if isinstance(data.get("history"), dict):
         rating_history.update(data["history"])
         save_history()
+    if isinstance(data.get("tags"), list):
+        tags.clear()
+        tags.update(data["tags"])
+        save_tags()
     if data.get("new_versions"):
         new_versions.clear()
         new_versions.update(v for v in data["new_versions"] if v in versions)

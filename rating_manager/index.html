@@ -92,6 +92,12 @@
         linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 35%),
         linear-gradient(115deg, #b46cff 0%, #ff8ad6 16%, #8ff0ff 30%, #fff3a0 44%, #ffffff 52%, #c78bff 64%, #ff9ad0 78%, #8fe6ff 90%, #f4f0ff 100%);
     }
+    /* 定数表でタグを付けた譜面：ジャケットの枠線と右上のしおり */
+    .jacket-card.tagged > div:first-child { outline: 2px solid #22d3ee; }
+    .jacket-card.tagged > div:first-child::after {
+      content: "\f02e"; font: 900 9px/1 "Font Awesome 6 Free"; position: absolute; top: 0; right: 0;
+      padding: 3px 4px; background: #22d3ee; color: #0f172a; border-bottom-left-radius: 4px;
+    }
   </style>
 </head>
 <body class="text-slate-100 min-h-screen font-sans">
@@ -200,6 +206,13 @@
           <div id="filter-version" class="hidden grid grid-cols-2 gap-1.5"></div>
         </div>
       </div>
+      <!-- タグ：「タグ付け」を押している間は、カードを押すとタグを付け外しする -->
+      <div class="flex gap-1.5">
+        <button id="tag-mode" class="chip text-[11px] font-bold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60"><i class="fa-solid fa-bookmark mr-1"></i>タグ付け</button>
+        <button id="tag-only" class="chip text-[11px] font-bold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/60">タグのみ <span id="tag-count">0</span></button>
+        <button id="tag-clear" class="hidden ml-auto text-[11px] font-bold px-3 py-1.5 rounded-lg border border-rose-500/50 text-rose-300 bg-rose-500/10">タグを全て外す</button>
+      </div>
+      <button id="tag-done" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap px-5 py-2.5 rounded-full text-xs font-bold bg-cyan-400 text-slate-900 shadow-lg">曲を押してタグ付け中 ・ 完了</button>
       <div id="search-info" class="text-[11px] text-slate-500 px-1"></div>
       <div id="search-grid" class="grid grid-cols-6 gap-1"></div>
       <!-- ここが画面に近づいたら続きのカードを描く -->

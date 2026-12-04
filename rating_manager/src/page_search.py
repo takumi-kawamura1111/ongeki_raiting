@@ -10,7 +10,7 @@ from parts import (DIFF_STYLE, MEDAL_OVERLAP, MEDAL_SIZE, SCORE_BAR_EM, fit_scor
                    score_bar, score_text)
 from rating import get_rank
 from search_filter import LAMP_FILTERS, passes
-from store import charts, records, state, version_label, versions
+from store import charts, records, save_tags, state, tags, version_label, versions
 from tabs import on_show
 
 SEARCH_CHUNK = 180       # 一度に足すカード数（6列×30行）
@@ -38,6 +38,7 @@ def render_search():
             and (lo is None or c["const"] >= lo)
             and (hi is None or c["const"] <= hi)
             and (not q or q in c["search"])
+            and (not state["tag_only"] or c["key"] in tags)
             and passes(c, records.get(c["key"], {}), lamps, vers)]
 
     def score_and_star(c):
@@ -56,6 +57,7 @@ def render_search():
     bar_fs = card_w / SCORE_BAR_EM
 
     el("search-info").textContent = f"{len(hits)}件"
+    render_tag_bar()
     cards = []
     group = None
     for c in hits:
@@ -115,7 +117,8 @@ def search_card(c, rec, show_diff, bar_fs):
     played = score or rec.get("star", 0)
     dim = "" if played else "brightness-[0.4] saturate-[0.6]"
     title_color = "text-slate-200" if played else "text-slate-500"
-    return f"""<button data-key="{c['key']}" class="jacket-card min-w-0 text-left">
+    tagged = "tagged" if c["key"] in tags else ""  # 枠線と目印は index.html の CSS
+    return f"""<button data-key="{c['key']}" class="jacket-card {tagged} min-w-0 text-left">
       <div class="relative aspect-square rounded-sm overflow-hidden bg-slate-800 {frame}">
         <img loading="lazy" src="{jacket_url(c)}" alt="" class="w-full h-full object-cover {dim}" onerror="this.style.opacity=0">
         {diff_html}{jacket_bottom(stars, lamp, bar)}
@@ -212,3 +215,48 @@ def on_filter_clear(event):
     state["filter_lamps"], state["filter_versions"] = set(), set()
     render_filters()
     render_search()
+
+
+# ---------- タグ（今日やる曲などの目印） ----------
+
+def render_tag_bar():
+    n = sum(key in charts for key in tags)
+    el("tag-count").textContent = str(n)
+    el("tag-mode").classList.toggle("active", state["tag_mode"])
+    el("tag-only").classList.toggle("active", state["tag_only"])
+    el("tag-clear").classList.toggle("hidden", not n)
+    el("tag-done").classList.toggle("hidden", not state["tag_mode"])
+
+
+@when("click", "#tag-mode, #tag-done")
+def on_tag_mode(event):
+    state["tag_mode"] = not state["tag_mode"]
+    render_tag_bar()
+
+
+@when("click", "#tag-only")
+def on_tag_only(event):
+    state["tag_only"] = not state["tag_only"]
+    render_search()
+
+
+@when("click", "#tag-clear")
+def on_tag_clear(event):
+    if window.confirm("全てのタグを外しますか？"):
+        tags.clear()
+        save_tags()
+        state["tag_only"] = False
+        render_search()
+
+
+@when("click", "#search-grid")
+def on_tag_card(event):
+    card = event.target.closest("[data-key]")
+    if not state["tag_mode"] or not card:
+        return
+    key = card.getAttribute("data-key")
+    tags.symmetric_difference_update({key})
+    save_tags()
+    # 描き直すとスクロール位置がずれるため、押したカードの見た目だけ変える
+    card.classList.toggle("tagged", key in tags)
+    render_tag_bar()

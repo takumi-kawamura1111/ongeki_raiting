@@ -124,6 +124,8 @@ def update_preview():
 @when("click", "#frame-grid, #search-grid, #ed-diffs")
 def on_card(event):
     card = event.target.closest("[data-key]")
+    if state["tag_mode"] and event.target.closest("#search-grid"):
+        return  # タグ付け中の定数表では、入力画面を開かずタグを付け外しする（page_search.py）
     if card:
         open_editor(card.getAttribute("data-key"))
 
