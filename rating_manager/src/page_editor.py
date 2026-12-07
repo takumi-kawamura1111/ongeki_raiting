@@ -9,7 +9,7 @@ from page_frames import recalc
 from parts import DIFF_STYLE, DIFFS, LAMPS, THEORETICAL_LAMP, THEORETICAL_SCORE, jacket_url, lamp_of, render_lamps
 from rating import parse_score, plat_rating, single_rating, total_if
 from score_input import on_mode_change, update_score_hint
-from store import charts, frames, new_versions, records, save_records, state, version_label
+from store import charts, frames, new_versions, records, save_records, save_tags, state, tags, version_label
 from tabs import show_tab
 from updates import stamp_dates
 
@@ -52,6 +52,7 @@ def open_editor(key):
         meta.append(f'<a href="{SDVX_VIEWER.format(sdvx_id, sdvx_diff)}" target="_blank" rel="noopener" '
                     'class="font-bold px-1.5 rounded border border-cyan-400/60 text-cyan-300 bg-cyan-500/10">'
                     '譜面<i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-1"></i></a>')
+    meta.append(tag_button(key))
     el("ed-meta").innerHTML = "".join(meta)
 
     chips = []
@@ -128,6 +129,28 @@ def on_card(event):
         return  # タグ付け中の定数表では、入力画面を開かずタグを付け外しする（page_search.py）
     if card:
         open_editor(card.getAttribute("data-key"))
+
+
+def tag_button(key):
+    """定数表のタグ（今日やる曲などの目印）を付け外しするボタン"""
+    on = key in tags
+    look = ("bg-cyan-400 text-slate-900 border-cyan-400" if on
+            else "border-slate-600 text-slate-300 bg-slate-800/60")
+    return (f'<button id="ed-tag" class="font-bold px-1.5 rounded border {look}">'
+            f'<i class="fa-{"solid" if on else "regular"} fa-bookmark text-[9px] mr-1"></i>'
+            f'{"タグ付き" if on else "タグ"}</button>')
+
+
+@when("click", "#ed-meta")
+def on_editor_tag(event):
+    btn = event.target.closest("#ed-tag")
+    key = state["selected"]
+    if btn is None or key is None:
+        return
+    tags.symmetric_difference_update({key})
+    save_tags()
+    btn.outerHTML = tag_button(key)
+    toast("タグを付けました" if key in tags else "タグを外しました")
 
 
 @when("click", "#ed-back")
