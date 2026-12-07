@@ -177,13 +177,13 @@
       <div class="grid grid-cols-2 gap-2">
         <label class="text-[11px] text-slate-400">定数
           <div class="flex items-center gap-1 mt-1">
-            <input id="const-min" type="number" step="0.1" inputmode="decimal" placeholder="下限" class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-2 py-1.5 text-white font-mono text-sm focus:outline-none focus:border-cyan-400">
+            <input id="const-min" type="number" step="0.1" inputmode="decimal" placeholder="下限" class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-2 py-1.5 text-white font-mono text-base focus:outline-none focus:border-cyan-400">
             <span>〜</span>
-            <input id="const-max" type="number" step="0.1" inputmode="decimal" placeholder="上限" class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-2 py-1.5 text-white font-mono text-sm focus:outline-none focus:border-cyan-400">
+            <input id="const-max" type="number" step="0.1" inputmode="decimal" placeholder="上限" class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-2 py-1.5 text-white font-mono text-base focus:outline-none focus:border-cyan-400">
           </div>
         </label>
         <label class="text-[11px] text-slate-400">並び順
-          <select id="search-sort" class="w-full mt-1 bg-slate-900/80 border border-slate-700/80 rounded-lg px-2 py-1.5 text-white text-sm focus:outline-none focus:border-cyan-400">
+          <select id="search-sort" class="w-full mt-1 bg-slate-900/80 border border-slate-700/80 rounded-lg px-2 py-1.5 text-white text-base focus:outline-none focus:border-cyan-400">
             <option value="const">定数が高い順</option>
             <option value="new">新しい順</option>
           </select>
@@ -429,23 +429,23 @@
             </label>
             <div class="flex-1 min-w-0 space-y-1.5">
               <input id="custom-title" type="text" placeholder="曲名（必須）"
-                class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-3 py-2 text-base text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
               <input id="custom-artist" type="text" placeholder="アーティスト"
-                class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-3 py-2 text-base text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
             </div>
           </div>
           <label class="block text-[11px] text-slate-400">バージョン（新曲枠の判定に使います）
             <select id="custom-version"
-              class="mt-1 w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+              class="mt-1 w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-3 py-2 text-base text-white focus:outline-none focus:border-cyan-400"></select>
           </label>
           <div>
             <div class="text-[11px] text-slate-400 mb-1">譜面定数（ある難易度だけ入力）</div>
             <div class="grid grid-cols-5 gap-1.5">
-              <input id="custom-const-BAS" type="text" inputmode="decimal" placeholder="BAS" class="custom-const w-full min-w-0 bg-slate-900/80 border border-emerald-500/50 rounded-lg px-1 py-2 text-sm text-center font-mono text-white placeholder-emerald-400/70 focus:outline-none focus:border-cyan-400">
-              <input id="custom-const-ADV" type="text" inputmode="decimal" placeholder="ADV" class="custom-const w-full min-w-0 bg-slate-900/80 border border-amber-500/50 rounded-lg px-1 py-2 text-sm text-center font-mono text-white placeholder-amber-400/70 focus:outline-none focus:border-cyan-400">
-              <input id="custom-const-EXP" type="text" inputmode="decimal" placeholder="EXP" class="custom-const w-full min-w-0 bg-slate-900/80 border border-red-500/50 rounded-lg px-1 py-2 text-sm text-center font-mono text-white placeholder-red-400/70 focus:outline-none focus:border-cyan-400">
-              <input id="custom-const-MAS" type="text" inputmode="decimal" placeholder="MAS" class="custom-const w-full min-w-0 bg-slate-900/80 border border-fuchsia-500/50 rounded-lg px-1 py-2 text-sm text-center font-mono text-white placeholder-fuchsia-400/70 focus:outline-none focus:border-cyan-400">
-              <input id="custom-const-LUN" type="text" inputmode="decimal" placeholder="LUN" class="custom-const w-full min-w-0 bg-slate-900/80 border border-slate-300/50 rounded-lg px-1 py-2 text-sm text-center font-mono text-white placeholder-slate-300/70 focus:outline-none focus:border-cyan-400">
+              <input id="custom-const-BAS" type="text" inputmode="decimal" placeholder="BAS" class="custom-const w-full min-w-0 bg-slate-900/80 border border-emerald-500/50 rounded-lg px-1 py-2 text-base text-center font-mono text-white placeholder-emerald-400/70 focus:outline-none focus:border-cyan-400">
+              <input id="custom-const-ADV" type="text" inputmode="decimal" placeholder="ADV" class="custom-const w-full min-w-0 bg-slate-900/80 border border-amber-500/50 rounded-lg px-1 py-2 text-base text-center font-mono text-white placeholder-amber-400/70 focus:outline-none focus:border-cyan-400">
+              <input id="custom-const-EXP" type="text" inputmode="decimal" placeholder="EXP" class="custom-const w-full min-w-0 bg-slate-900/80 border border-red-500/50 rounded-lg px-1 py-2 text-base text-center font-mono text-white placeholder-red-400/70 focus:outline-none focus:border-cyan-400">
+              <input id="custom-const-MAS" type="text" inputmode="decimal" placeholder="MAS" class="custom-const w-full min-w-0 bg-slate-900/80 border border-fuchsia-500/50 rounded-lg px-1 py-2 text-base text-center font-mono text-white placeholder-fuchsia-400/70 focus:outline-none focus:border-cyan-400">
+              <input id="custom-const-LUN" type="text" inputmode="decimal" placeholder="LUN" class="custom-const w-full min-w-0 bg-slate-900/80 border border-slate-300/50 rounded-lg px-1 py-2 text-base text-center font-mono text-white placeholder-slate-300/70 focus:outline-none focus:border-cyan-400">
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
