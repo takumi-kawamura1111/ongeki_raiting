@@ -53,6 +53,7 @@ MEDAL_OVERLAP = 0.15  # 2つ目以降のメダルを幅のこの割合だけ左�
 # 「1,008,119 SSS+」の幅は約9.4em（字間を詰めた等幅9文字＋ランク4文字＋余白）
 SCORE_BAR_EM = 9.6
 SCORE_GROW_MAX = 1.4  # スコアの文字をクリアランクより大きくする上限
+SCORE_SQUEEZE = 0.9  # スコアの文字の横幅の倍率（高さはそのまま、横だけ細くする。snapshot.py と同じ）
 
 
 def jacket_url(c) -> str:
@@ -103,7 +104,9 @@ def lamp_badge(rec, fs):
 
 
 def score_text(score):
-    return f'<span class="bar-score font-mono tracking-[-0.04em] text-slate-100">{score:,}</span>'
+    # transform は幅の実測（fit_score_bars）に影響しないので、広げる大きさは細くする前の幅で決まる
+    return (f'<span class="bar-score inline-block origin-left font-mono tracking-[-0.04em] text-slate-100" '
+            f'style="transform:scaleX({SCORE_SQUEEZE})">{score:,}</span>')
 
 
 def score_bar(main, rank, fs):

@@ -9,7 +9,7 @@ import asyncio
 from pyscript import document, window
 
 SCORE_GROW_MAX = 1.4  # スコアの文字をクリアランクより大きくする上限（main.py と同じ）
-SCORE_SQUEEZE = 0.8  # スコアの文字の横幅の倍率（高さはそのまま、横だけ細くする）
+SCORE_SQUEEZE = 0.9  # スコアの文字の横幅の倍率（高さはそのまま、横だけ細くする。parts.py と同じ）
 W = 400          # 論理幅。SCALE 倍して出力する
 SCALE = 3
 PAD = 10
