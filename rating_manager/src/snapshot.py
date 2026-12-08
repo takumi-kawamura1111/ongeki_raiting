@@ -9,6 +9,7 @@ import asyncio
 from pyscript import document, window
 
 SCORE_GROW_MAX = 1.4  # スコアの文字をクリアランクより大きくする上限（main.py と同じ）
+SCORE_SQUEEZE = 0.8  # スコアの文字の横幅の倍率（高さはそのまま、横だけ細くする）
 W = 400          # 論理幅。SCALE 倍して出力する
 SCALE = 3
 PAD = 10
@@ -243,7 +244,11 @@ async def render(cards, header, footer):
             ctx.font = font(700, score_fs, MONO)
             ctx.letterSpacing = f"{-0.04 * score_fs:.2f}px"
             ctx.fillStyle = "#f1f5f9"
-            ctx.fillText(f"{c['score']:,}", jx + 1.5, by)
+            ctx.save()
+            ctx.translate(jx + 1.5, by)
+            ctx.scale(SCORE_SQUEEZE, 1)
+            ctx.fillText(f"{c['score']:,}", 0, 0)
+            ctx.restore()
             ctx.font = font(900, bar_fs)
             ctx.letterSpacing = f"{-0.03 * bar_fs:.2f}px"
             ctx.fillStyle = RANK_COLORS.get(c["rank"], "#64748b")
