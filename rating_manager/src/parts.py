@@ -13,8 +13,8 @@ DIFF_STYLE = {
     "LUN": ("ring-slate-100", "bg-slate-200 text-slate-900"),
 }
 RANK_COLOR = {
-    "SSS+": "text-amber-300",
-    "SSS": "text-pink-400",
+    "SSS+": "text-green-400",
+    "SSS": "text-amber-300",
     "SS": "text-purple-400",
     "S": "text-cyan-400",
     "AAA": "text-emerald-400",

@@ -29,7 +29,7 @@ DIFF_COLORS = {
     "MAS": ("#d946ef", "#c026d3", "#ffffff"),
     "LUN": ("#f1f5f9", "#e2e8f0", "#0f172a"),
 }
-RANK_COLORS = {"SSS+": "#fcd34d", "SSS": "#f472b6", "SS": "#c084fc", "S": "#22d3ee", "AAA": "#34d399", "-": "#64748b"}
+RANK_COLORS = {"SSS+": "#4ade80", "SSS": "#fcd34d", "SS": "#c084fc", "S": "#22d3ee", "AAA": "#34d399", "-": "#64748b"}
 MEDAL_SIZE = 2.3  # ランプのメダル画像の幅（ランプの文字サイズに対する倍率。画面の parts.lamp_badge と同じ）
 MEDAL_ASPECT = 108 / 96  # メダル画像の 高さ/幅
 NEW_BG, NEW_FG = ("#ec4899", "#fb923c"), "#ffffff"  # NEW 札の左→右のグラデーションと文字（画面の page_frames.NEW_STYLE と同じ）
